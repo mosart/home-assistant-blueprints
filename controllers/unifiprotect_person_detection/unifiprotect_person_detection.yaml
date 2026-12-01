@@ -2,7 +2,7 @@ blueprint:
   name: "[mosart] UniFi Protect person-detection notification"
   description: >-
     Notifies one or more phones when a UniFi Protect camera detects a
-    person, with a live snapshot attached — but only while everyone picked
+    person, with a snapshot taken at the moment of detection — but only while everyone picked
     below is away, so it stays quiet while someone's actually home to
     notice on their own.
 
@@ -30,8 +30,9 @@ blueprint:
     camera:
       name: Camera
       description: >-
-        A live snapshot from this camera is attached to the notification,
-        and tapping the notification opens this entity's more-info view.
+        A snapshot from this camera, taken the moment the person is
+        detected, is attached to the notification; tapping the notification
+        opens this entity's more-info (live) view.
       selector:
         entity:
           filter:
@@ -79,6 +80,11 @@ max_exceeded: silent
 
 variables:
   camera: !input camera
+  # One file per detection under /media (a media folder, so camera.snapshot
+  # may write there and the companion app can fetch it as /media/local/...).
+  # A unique name matters: the phone caches images by URL.
+  snapshot_file: >-
+    snapshots/{{ (camera | string).split('.')[1] }}/{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg
 
 triggers:
   - trigger: state
@@ -91,6 +97,16 @@ conditions:
     state: "not_home"
 
 actions:
+  # Take the picture now. Attaching /api/camera_proxy/<camera> instead makes
+  # the phone fetch the *live* image whenever it renders the notification —
+  # often minutes later, when the person has gone, and sometimes a cached
+  # frame from an earlier notification.
+  - action: camera.snapshot
+    target:
+      entity_id: !input camera
+    data:
+      filename: "/media/{{ snapshot_file }}"
+    continue_on_error: true
   # Fanned out per phone rather than one call with a target list: the
   # camera-snapshot attachment needs the legacy per-device notify service
   # (notify.mobile_app_<slug>), and each phone has its own service name —
@@ -103,5 +119,5 @@ actions:
             title: !input title
             message: !input message
             data:
-              image: "/api/camera_proxy/{{ camera }}"
+              image: "/media/local/{{ snapshot_file }}"
               entity_id: "{{ camera }}"

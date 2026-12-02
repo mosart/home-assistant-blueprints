@@ -24,7 +24,9 @@ tools.
 | `camera.beveiliging_laatste_foto` | `local_file` camera (config entry `01M8VNH25H4FHQ6Q9NS07GZJQX`) showing the latest timeline photo; its logbook is the timeline. |
 | `automation.melding_bij_beweging_brievenbus` | Mailbox flap opens → `script.beveiliging_vastleggen` with `melden: true` ("📬 Post!"). |
 | `automation.beveiliging_tijdlijn_oprit_en_alarm` | Timeline only, no push: person on the oprit at night (22–07) or while both are away, vehicle at night, and every alarm trigger. These are the photos behind the night counters of the morning summary. |
-| `automation.ochtendsamenvatting_woonkamer` | Besides the tablet TTS also pushes the text to `notify.mobile_app_fp5` (Maurice only), tap → timeline. |
+| `script.ochtendsamenvatting_tekst` | Builds the morning summary text (night counters, weather, rain, warning, waste; OpenAI with a fixed-text fallback) and returns `{tekst}` via `stop` + `response_variable`. |
+| `automation.ochtendsamenvatting_woonkamer` | First living-room motion 06:00–10:00 with someone home, once a day: tablet TTS of the script's text. |
+| `automation.ochtendsamenvatting_telefoon_maurice` | Every day at 06:30, regardless of presence: the script's text to `notify.mobile_app_fp5` (Maurice only), tap → timeline. Its night counters cover 22:00–06:30. |
 | dashboard `dashboard-beveiliging` | Admin only. View `overzicht`: alarm panel, presence, babysitter switch, trusted devices, cameras, motion, settings, and all UniFi Wi-Fi trackers for marking `vertrouwd`. View `tijdlijn`: latest photo (tap → more-info, zoomable), logbook of `camera.beveiliging_laatste_foto` for 72 h, link to the media browser, night counters. |
 
 ## Pitfalls

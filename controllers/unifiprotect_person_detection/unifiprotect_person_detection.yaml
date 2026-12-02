@@ -10,7 +10,8 @@ blueprint:
     Tapping the notification opens the camera's live view (and, for a
     UniFi Protect camera, its history scrubber) directly in the Home
     Assistant companion app — see the README for why this targets Home
-    Assistant rather than the UniFi Protect app itself.
+    Assistant rather than the UniFi Protect app itself. Optionally it opens
+    a dashboard of your choice instead (e.g. a timeline of snapshots).
   source_url: https://github.com/mosart/home-assistant-blueprints/blob/main/controllers/unifiprotect_person_detection/unifiprotect_person_detection.yaml
   domain: automation
   homeassistant:
@@ -74,12 +75,22 @@ blueprint:
       default: "Er is een persoon gedetecteerd terwijl jullie niet thuis zijn, om {{ now().strftime('%H:%M') }}."
       selector:
         text:
+    tap_url:
+      name: Open on tap (optional)
+      description: >-
+        A Home Assistant path to open when the notification is tapped, e.g.
+        `/dashboard-security/timeline`. Leave empty to open the camera's
+        live view instead.
+      default: ""
+      selector:
+        text:
 
 mode: single
 max_exceeded: silent
 
 variables:
   camera: !input camera
+  tap_url: !input tap_url
   # One file per detection under /media (a media folder, so camera.snapshot
   # may write there and the companion app can fetch it as /media/local/...).
   # A unique name matters: the phone caches images by URL.
@@ -118,6 +129,9 @@ actions:
           data:
             title: !input title
             message: !input message
-            data:
-              image: "/media/local/{{ snapshot_file }}"
-              entity_id: "{{ camera }}"
+            # Android reads clickAction, iOS reads url; with neither, the
+            # entity_id makes the companion app open the camera's more-info.
+            data: >-
+              {%- set d = {'image': '/media/local/' ~ snapshot_file} -%}
+              {%- if tap_url -%}{{ dict(d, clickAction=tap_url, url=tap_url) }}
+              {%- else -%}{{ dict(d, entity_id=camera) }}{%- endif -%}

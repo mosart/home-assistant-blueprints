@@ -45,3 +45,29 @@ tools.
   notification, often minutes later or from cache, so the person is gone.
 - The timeline dashboard is admin-only; a non-admin phone that taps a push
   gets an empty page.
+
+## Intercom for the children (kiosk tablet)
+
+Children (5 and 7, cannot read yet) contact Maurice and Juul from the kiosk
+tablet in the living room. Everything is spoken aloud on the tablet.
+
+| Entity | Role |
+|---|---|
+| dashboard `dashboard-kinderen` (view `contact`) | Not admin-only. Four big icon buttons (thuis / bellen / wanneer / hulp) → `script.intercom_kind_bericht`; the last reply in large text plus a "Nog een keer horen" button (`script.intercom_antwoord_herhalen`). No confirmation dialogs: the children cannot read them. |
+| `script.intercom_kind_bericht` | Field `soort`. Speaks a confirmation on `media_player.kiosk_woonkamer_2`, writes a timeline line (logbook on `camera.beveiliging_laatste_foto`), pushes to both phones with tag `intercom_<soort>` (repeat presses replace the notification) and actions. `hulp` is critical (Android `channel: alarm_stream`, iOS `push.sound.critical`). |
+| `automation.intercom_antwoord_naar_de_tablet` | `mobile_app_notification_action` with `INTERCOM_{KOM,BEL,TEKST}_{MAURICE,JUUL}`, or Android `REPLY` with an `intercom…` tag. Stores "<naam> zegt: …" in `input_text.intercom_antwoord`, wakes the tablet, shows the kids view, speaks it, logs it in the timeline, and tells the other parent who answered (same tag). |
+| `automation.intercom_kinderscherm_als_ouders_weg_zijn` | Both persons `not_home` 5 min → kiosk default dashboard becomes `dashboard-kinderen/contact` (old value saved in `input_text.kiosk_vorig_standaarddashboard`); first one home → restore it and clear the reply. |
+
+Pitfalls:
+- The kiosk app's camera (`switch.kiosk_woonkamer_camera_enabled`) is off and
+  returned HTTP 500 even when switched on (2026-12-02), so intercom messages
+  carry no photo. The wrong-code snapshot in `script.beveiliging_uitschakelen`
+  uses the same camera and is affected too.
+- The kiosk app (ESPHome-style "kiosk_satellite") has its own
+  `esphome.kiosk_woonkamer_intercom_call/answer/hangup` services and
+  `switch.kiosk_woonkamer_intercom_enabled`: a starting point for a real
+  voice intercom later (step 2), not used yet.
+- New dashboards show up in `select.kiosk_woonkamer_dashboard_view` /
+  `…_default_dashboard` options right away.
+- `script.beveiliging_vastleggen` returns `{bestand, afbeelding}`; call it with
+  `response_variable` to reuse the photo.

@@ -19,7 +19,13 @@ tools.
 | `automation.beveiliging_aan_als_niemand_thuis_is` | Arms when Juul and Maurice are `not_home` 10 min, no babysitter, no trusted device, and all indoor occupancy sensors off for 10 min. Disarms (no code) when either comes home, the babysitter switch turns on, or a trusted device comes home. |
 | `automation.beveiliging_alarm_gaat_af` | Indoor occupancy `on` while armed: status triggered, snapshot lights into `scene.alarm_lichten_voor`, all `verlichting` lights red 100 %, tablet screen on + built-in `security` view, oprit snapshot pushed, then every minute a TTS message on the tablet (Companion app `notify.mobile_app_tablet_woonkamer`, `alarm_stream_max`) counting down. After the countdown: critical push (Android alarm channel, iOS critical sound). `mode: single` on purpose so new motion does not restart the countdown. |
 | `automation.melding_bij_persoon_op_de_oprit` | Separate, older automation (blueprint `unifiprotect_person_detection`): person on the oprit camera while Juul and Maurice are away → push with snapshot. Never triggers the alarm; only indoor motion does. Listed under Instellingen on the dashboard. |
-| dashboard `dashboard-beveiliging` | Admin only. Alarm panel, presence, babysitter switch, trusted devices, cameras, motion, settings, and all UniFi Wi-Fi trackers for marking `vertrouwd`. |
+| `automation.melding_bij_persoon_op_de_oprit` input `tap_url` | `/dashboard-beveiliging/tijdlijn`: tapping the push opens the timeline instead of the live camera. |
+| `script.beveiliging_vastleggen` | The one way to put a photo in the timeline. Fields `titel`, `bericht`, `camera` (default G4 oprit), `soort`, `melden`. Snapshot to `/media/snapshots/<YYYY-MM-DD>/<HHMMSS>_<soort>.jpg`, points `camera.beveiliging_laatste_foto` at it (`local_file.update_file_path`), writes a `logbook.log` entry on that camera (the timeline), and with `melden: true` pushes to both phones with the photo attached and tap → timeline. |
+| `camera.beveiliging_laatste_foto` | `local_file` camera (config entry `01M8VNH25H4FHQ6Q9NS07GZJQX`) showing the latest timeline photo; its logbook is the timeline. |
+| `automation.melding_bij_beweging_brievenbus` | Mailbox flap opens → `script.beveiliging_vastleggen` with `melden: true` ("📬 Post!"). |
+| `automation.beveiliging_tijdlijn_oprit_en_alarm` | Timeline only, no push: person on the oprit at night (22–07) or while both are away, vehicle at night, and every alarm trigger. These are the photos behind the night counters of the morning summary. |
+| `automation.ochtendsamenvatting_woonkamer` | Besides the tablet TTS also pushes the text to `notify.mobile_app_fp5` (Maurice only), tap → timeline. |
+| dashboard `dashboard-beveiliging` | Admin only. View `overzicht`: alarm panel, presence, babysitter switch, trusted devices, cameras, motion, settings, and all UniFi Wi-Fi trackers for marking `vertrouwd`. View `tijdlijn`: latest photo (tap → more-info, zoomable), logbook of `camera.beveiliging_laatste_foto` for 72 h, link to the media browser, night counters. |
 
 ## Pitfalls
 
@@ -32,3 +38,8 @@ tools.
 - UniFi only creates trackers for clients listed in the integration's
   "client_source" option; it was emptied (= all clients) so Wi-Fi devices can be
   marked trusted.
+- Notification images: attach a file snapshot (`/media/local/...`), never
+  `/api/camera_proxy/...` — the phone fetches the proxy when it renders the
+  notification, often minutes later or from cache, so the person is gone.
+- The timeline dashboard is admin-only; a non-admin phone that taps a push
+  gets an empty page.

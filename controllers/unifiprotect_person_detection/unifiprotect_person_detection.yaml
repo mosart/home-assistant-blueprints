@@ -132,6 +132,6 @@ actions:
             # Android reads clickAction, iOS reads url; with neither, the
             # entity_id makes the companion app open the camera's more-info.
             data: >-
-              {% set d = {'image': '/media/local/' ~ snapshot_file} %}
-              {% if tap_url %}{{ dict(d, clickAction=tap_url, url=tap_url) }}
-              {% else %}{{ dict(d, entity_id=camera) }}{% endif %}
+              {%- set d = {'image': '/media/local/' ~ snapshot_file} -%}
+              {%- if tap_url -%}{{ dict(d, clickAction=tap_url, url=tap_url) }}
+              {%- else -%}{{ dict(d, entity_id=camera) }}{%- endif -%}

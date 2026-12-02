@@ -737,6 +737,11 @@ Companion app's `entity_id` data key), which opens that entity's more-info
 view — the live feed, and for a UniFi Protect camera, its history
 scrubber to step back into the clip that triggered the notification.
 
+**Open on tap** (optional) replaces that with a Home Assistant path of your
+own, sent as both `clickAction` (Android) and `url` (iOS) — for example a
+dashboard view that lists the saved snapshots, so a tap shows the photo
+that was taken rather than the live feed.
+
 This deliberately doesn't try to deep-link into the UniFi Protect app
 itself. Its iOS app does have an unofficial, community-reverse-engineered
 URL scheme (`unifi-protect://protect/devices/<id>`), but it only opens a

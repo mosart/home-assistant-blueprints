@@ -43,6 +43,12 @@ tools.
 - Notification images: attach a file snapshot (`/media/local/...`), never
   `/api/camera_proxy/...` — the phone fetches the proxy when it renders the
   notification, often minutes later or from cache, so the person is gone.
+- Logbook entries are plain text: a link in `logbook.log`'s message is not
+  clickable in the event details. The Tijdlijn view therefore links to the
+  media-browser folder per day (markdown card, built from `now()`); a single
+  file cannot be deep-linked, and `/media/local/...` URLs need a signed path.
+  The media browser shows no thumbnails for these JPEGs. A gallery card from the
+  Marketplace (e.g. TheScubaDiver/camera-gallery-card) would be the next step.
 - The timeline dashboard is admin-only; a non-admin phone that taps a push
   gets an empty page.
 

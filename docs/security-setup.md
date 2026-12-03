@@ -55,6 +55,11 @@ tools.
   name). If items show without dates, use the card editor's "Auto-detect path
   datetime format". The Marketplace first-run warning was accepted for the
   MCP user with the owner's consent.
+- Everything under `/media/snapshots/` must follow `<YYYY-MM-DD>/<HHMMSS>_<soort>.jpg`
+  or the gallery card cannot date it. The person blueprint writes that layout
+  since PR #77; files from before (folder `g4_instant_high_resolution_channel`,
+  `test_claude.jpg`) belong in `/media/archief/`. No MCP tool can move files:
+  the owner does that in the Advanced SSH / Studio Code Server app.
 - The timeline dashboard is admin-only; a non-admin phone that taps a push
   gets an empty page.
 

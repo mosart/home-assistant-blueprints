@@ -757,6 +757,13 @@ requires all of them to read "not home" — pick everyone who'd otherwise
 get a notification for something they're already there to see. There's no
 "someone is away" mode; add a second instance if you want that instead.
 
+**Notification tag** (optional) lets another automation replace this
+notification later by sending one with the same tag — for example a mailbox
+automation that turns "person on the driveway" into "the postman has been".
+**Stay quiet right after** (optional) skips the notification while any of
+the chosen entities changed state less than **Quiet period** minutes ago, so
+the postman walking back after using the mailbox does not notify again.
+
 Each snapshot is saved under Home Assistant's media folder as
 `snapshots/<YYYY-MM-DD>/<HHMMSS>_<camera>.jpg` (a day folder per date), so
 it can be browsed in **Media** or by a gallery card that groups by day.

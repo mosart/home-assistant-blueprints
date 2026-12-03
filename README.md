@@ -757,6 +757,10 @@ requires all of them to read "not home" — pick everyone who'd otherwise
 get a notification for something they're already there to see. There's no
 "someone is away" mode; add a second instance if you want that instead.
 
+Each snapshot is saved under Home Assistant's media folder as
+`snapshots/<YYYY-MM-DD>/<HHMMSS>_<camera>.jpg` (a day folder per date), so
+it can be browsed in **Media** or by a gallery card that groups by day.
+
 ### Miele washing machine start/finished notification
 
 Notifies one or more phones when the washing machine starts an actual wash

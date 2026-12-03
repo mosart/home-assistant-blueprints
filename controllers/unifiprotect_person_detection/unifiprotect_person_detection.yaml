@@ -94,8 +94,10 @@ variables:
   # One file per detection under /media (a media folder, so camera.snapshot
   # may write there and the companion app can fetch it as /media/local/...).
   # A unique name matters: the phone caches images by URL.
+  # Grouped per day (snapshots/2026-12-03/220126_<camera>.jpg) so gallery
+  # cards and the media browser can sort them by date and time.
   snapshot_file: >-
-    snapshots/{{ (camera | string).split('.')[1] }}/{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg
+    snapshots/{{ now().strftime('%Y-%m-%d') }}/{{ now().strftime('%H%M%S') }}_{{ (camera | string).split('.')[1] }}.jpg
 
 triggers:
   - trigger: state

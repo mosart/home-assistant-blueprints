@@ -27,7 +27,7 @@ tools.
 | `script.ochtendsamenvatting_tekst` | Builds the morning summary text (night counters, weather, rain, warning, waste; OpenAI with a fixed-text fallback) and returns `{tekst}` via `stop` + `response_variable`. |
 | `automation.ochtendsamenvatting_woonkamer` | First living-room motion 06:00–10:00 with someone home, once a day: tablet TTS of the script's text. |
 | `automation.ochtendsamenvatting_telefoon_maurice` | Every day at 06:30, regardless of presence: the script's text to `notify.mobile_app_fp5` (Maurice only), tap → timeline. Its night counters cover 22:00–06:30. |
-| dashboard `dashboard-beveiliging` | Admin only. View `overzicht`: alarm panel, presence, babysitter switch, trusted devices, cameras, motion, settings, and all UniFi Wi-Fi trackers for marking `vertrouwd`. View `tijdlijn`: latest photo (tap → more-info, zoomable), logbook of `camera.beveiliging_laatste_foto` for 72 h, link to the media browser, night counters. |
+| dashboard `dashboard-beveiliging` | Admin only. View `overzicht`: alarm panel, presence, babysitter switch, trusted devices, cameras, motion, settings, and all UniFi Wi-Fi trackers for marking `vertrouwd`. View `tijdlijn`: photo gallery card (tap → full screen, zoomable), per-day media-browser links, logbook of `camera.beveiliging_laatste_foto` for 72 h, link to the media browser, night counters. |
 
 ## Pitfalls
 
@@ -47,8 +47,14 @@ tools.
   clickable in the event details. The Tijdlijn view therefore links to the
   media-browser folder per day (markdown card, built from `now()`); a single
   file cannot be deep-linked, and `/media/local/...` URLs need a signed path.
-  The media browser shows no thumbnails for these JPEGs. A gallery card from the
-  Marketplace (e.g. TheScubaDiver/camera-gallery-card) would be the next step.
+  The media browser shows no thumbnails for these JPEGs, so since 2026-12-03 the
+  Tijdlijn view's first card is `custom:camera-gallery-card` (Marketplace,
+  TheScubaDiver/camera-gallery-card v3.4.0): `source_mode: media`,
+  `media_sources: [media-source://media_source/local/snapshots]`,
+  `path_datetime_format: YYYY-MM-DD/HHmmss` (day folder / time prefix of the file
+  name). If items show without dates, use the card editor's "Auto-detect path
+  datetime format". The Marketplace first-run warning was accepted for the
+  MCP user with the owner's consent.
 - The timeline dashboard is admin-only; a non-admin phone that taps a push
   gets an empty page.
 

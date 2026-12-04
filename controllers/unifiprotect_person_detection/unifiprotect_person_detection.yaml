@@ -84,6 +84,34 @@ blueprint:
       default: ""
       selector:
         text:
+    tag:
+      name: Notification tag (optional)
+      description: >-
+        Sent as the notification's `tag`. Another automation can send a
+        notification with the same tag to replace this one on the phone, e.g.
+        "the person on the driveway was the postman" once the mailbox opens.
+        Leave empty for no tag.
+      default: ""
+      selector:
+        text:
+    quiet_after:
+      name: Stay quiet right after (optional)
+      description: >-
+        Skip the notification while any of these entities changed state less
+        than the minutes below ago — e.g. a mailbox sensor, so the postman
+        walking back down the driveway does not cause a second notification.
+      default: []
+      selector:
+        entity:
+          multiple: true
+    quiet_minutes:
+      name: Quiet period
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 60
+          unit_of_measurement: min
 
 mode: single
 max_exceeded: silent
@@ -91,6 +119,9 @@ max_exceeded: silent
 variables:
   camera: !input camera
   tap_url: !input tap_url
+  tag: !input tag
+  quiet_after: !input quiet_after
+  quiet_minutes: !input quiet_minutes
   # One file per detection under /media (a media folder, so camera.snapshot
   # may write there and the companion app can fetch it as /media/local/...).
   # A unique name matters: the phone caches images by URL.
@@ -108,6 +139,13 @@ conditions:
   - condition: state
     entity_id: !input away_persons
     state: "not_home"
+  # last_changed covers both edges, so a mailbox flap that opened and closed
+  # again within the window still counts as recent.
+  - condition: template
+    value_template: >-
+      {{ expand(quiet_after)
+         | selectattr('last_changed', 'gt', now() - timedelta(minutes=quiet_minutes | int(5)))
+         | list | count == 0 }}
 
 actions:
   # Take the picture now. Attaching /api/camera_proxy/<camera> instead makes
@@ -135,5 +173,6 @@ actions:
             # entity_id makes the companion app open the camera's more-info.
             data: >-
               {%- set d = {'image': '/media/local/' ~ snapshot_file} -%}
+              {%- if tag -%}{%- set d = dict(d, tag=tag) -%}{%- endif -%}
               {%- if tap_url -%}{{ dict(d, clickAction=tap_url, url=tap_url) }}
               {%- else -%}{{ dict(d, entity_id=camera) }}{%- endif -%}

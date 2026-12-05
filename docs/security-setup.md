@@ -89,3 +89,14 @@ Pitfalls:
   `…_default_dashboard` options right away.
 - `script.beveiliging_vastleggen` returns `{bestand, afbeelding}`; call it with
   `response_variable` to reuse the photo.
+
+## Dashboard explanations
+
+Since 2026-12-05 both dashboards explain themselves in Dutch: a view `header`
+markdown card says who the view is for and what it is for; each section has a
+`text_only` markdown card right under its heading listing every tile with
+"(tik om te wisselen)" or "(alleen kijken)" and what its states mean. The
+Alarm section warns (template) when `input_text.alarm_code` is empty or
+`automation.beveiliging_aan_als_niemand_thuis_is` is off. The kids dashboard
+keeps its explanation in a "Uitleg voor ouders" section at the bottom, since
+the children cannot read. Keep these texts in sync when behaviour changes.

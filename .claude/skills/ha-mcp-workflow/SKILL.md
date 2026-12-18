@@ -110,6 +110,14 @@ down, a key that reads another key of the same block can end up before it and
 see it undefined. Put dependent keys in a *separate, later* `- variables:` step
 (verified 2026-11-11 on the morning-summary automation).
 
-## OpenAI in HA
-`ai_task.openai_ai_task` exists but returned "Insufficient funds for OpenAI"
-(2026-11-11). Anything using it must have a non-AI fallback.
+## LLMs in HA (LiteLLM, not OpenAI)
+`ai_task.openai_ai_task` exists but returns "Insufficient funds for OpenAI"
+(since 2026-11-11). Use the owner's LiteLLM gateway instead: core integration
+`litellm`, entry `01MA5EX8RG9HJ6P91PNPEP230H` (`https://litellm.home.vanderfeesten.eu`,
+key entered by the owner in the UI). It offers conversation, ai_task_evaluate,
+STT and TTS subentries but **no ai_task data** subentry, so text generation goes
+through `conversation.process` with `agent_id` and reads
+`response.speech.plain.speech` (check `response.response_type != 'error'`: an
+error reply is also non-empty text). Agent `conversation.greenpt_mistral_medium_3_5_128b`
+(no AI tools exposed) writes the morning summary. Keep a non-AI fallback.
+The models list is in the subentry form's `model` options.

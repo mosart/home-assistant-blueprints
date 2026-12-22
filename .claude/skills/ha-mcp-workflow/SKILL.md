@@ -119,5 +119,10 @@ STT and TTS subentries but **no ai_task data** subentry, so text generation goes
 through `conversation.process` with `agent_id` and reads
 `response.speech.plain.speech` (check `response.response_type != 'error'`: an
 error reply is also non-empty text). Agent `conversation.greenpt_mistral_medium_3_5_128b`
-(no AI tools exposed) writes the morning summary. Keep a non-AI fallback.
+(no AI tools exposed, subentry title "Teksten schrijven") writes the morning summary.
+The Assist pipeline "Home Assistant Link" (`01hzms8bbtsdt66ty41kefxfrq`) uses
+`conversation.greenpt_mistral_medium_3_5_128b_2` (subentry "Spraakassistent",
+Assist API = exposed entities only) with `prefer_local_intents: true` since
+2026-12-22; before that it used the built-in `conversation.home_assistant`,
+not OpenAI. Keep a non-AI fallback.
 The models list is in the subentry form's `model` options.

@@ -118,7 +118,7 @@ key entered by the owner in the UI). It offers conversation, ai_task_evaluate,
 STT and TTS subentries but **no ai_task data** subentry, so text generation goes
 through `conversation.process` with `agent_id` and reads
 `response.speech.plain.speech` (check `response.response_type != 'error'`: an
-error reply is also non-empty text). Agent `conversation.greenpt_mistral_medium_3_5_128b`
+error reply is also non-empty text). Agent `conversation.greenpt_mistral_medium_3_5_128b` (morning prompt rewritten 2026-12-22: warmer tone, 60–100 words, adds feels-like temperature, wind Bft, sun chance and tomorrow's forecast)
 (no AI tools exposed, subentry title "Teksten schrijven") writes the morning summary.
 The Assist pipeline "Home Assistant Link" (`01hzms8bbtsdt66ty41kefxfrq`) uses
 `conversation.greenpt_mistral_medium_3_5_128b_2` (subentry "Spraakassistent",

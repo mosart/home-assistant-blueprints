@@ -110,3 +110,13 @@ change, so motion at 01:39 didn't bring it down to the night level. Now a lit
 light at brightness ≥ 250 with an empty context counts as power-up and gets
 the slot's light on motion. Dashboard/voice changes carry a `user_id`,
 remote/automation changes a `parent_id`, so they stay "by hand".
+
+## Which lights a room automation drives (area membership)
+All room automations use `lights: []` + `room: [<area>]`, so they drive every
+light *entity* in that area. An entity's own area overrides its device's area:
+on 2026-12-22 the Hue LCT007 "Knutseltafel lamp" (device in Woonkamer) was still
+`light.hal` with entity area Hal, so the Hal automation switched a lamp in the
+living room. It is now `light.knutseltafel_lamp` with no own area (inherits
+Woonkamer) and is driven by the Woonkamer automation. When a lamp moves rooms,
+check the entity area, not only the device area (`ha_search(area_filter=...)`).
+Hal now has only the two Innr ceiling lamps.

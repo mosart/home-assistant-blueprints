@@ -118,11 +118,11 @@ key entered by the owner in the UI). It offers conversation, ai_task_evaluate,
 STT and TTS subentries but **no ai_task data** subentry, so text generation goes
 through `conversation.process` with `agent_id` and reads
 `response.speech.plain.speech` (check `response.response_type != 'error'`: an
-error reply is also non-empty text). Agent `conversation.greenpt_mistral_medium_3_5_128b` (morning prompt rewritten 2026-12-22: warmer tone, 60–100 words, adds feels-like temperature, wind Bft, sun chance and tomorrow's forecast)
+error reply is also non-empty text). Agent `conversation.greenpt_mistral_medium_3_5_128b` (morning prompt rewritten 2026-12-22: warmer tone, 60–100 words, adds feels-like temperature, wind Bft, sun chance and tomorrow's forecast; temperatures rounded to whole degrees; `input_text.jarig_vandaag` is passed in the data as "Jarig vandaag: …" and the model congratulates right after the greeting — the sentence is only appended when its first word (the name) is missing from the text, e.g. on the fixed fallback)
 (no AI tools exposed, subentry title "Teksten schrijven") writes the morning summary.
 The Assist pipeline "Home Assistant Link" (`01hzms8bbtsdt66ty41kefxfrq`) uses
 `conversation.greenpt_mistral_medium_3_5_128b_2` (subentry "Spraakassistent",
-Assist API = exposed entities only) with `prefer_local_intents: true` since
+Assist API = exposed entities only; warm Dutch housemate prompt, whole degrees) with `prefer_local_intents: true` since
 2026-12-22; before that it used the built-in `conversation.home_assistant`,
 not OpenAI. Keep a non-AI fallback.
 The models list is in the subentry form's `model` options.

@@ -73,7 +73,10 @@ tablet in the living room. Everything is spoken aloud on the tablet.
 |---|---|
 | dashboard `dashboard-kinderen` (view `contact`) | Not admin-only. Four big icon buttons (thuis / bellen / wanneer / hulp) → `script.intercom_kind_bericht`; the last reply in large text plus a "Nog een keer horen" button (`script.intercom_antwoord_herhalen`). No confirmation dialogs: the children cannot read them. |
 | `script.intercom_kind_bericht` | Field `soort`. Speaks a confirmation on `media_player.kiosk_woonkamer_2`, writes a timeline line (logbook on `camera.beveiliging_laatste_foto`), pushes to both phones with tag `intercom_<soort>` (repeat presses replace the notification) and actions. `hulp` is critical (Android `channel: alarm_stream`, iOS `push.sound.critical`). |
-| `automation.intercom_antwoord_naar_de_tablet` | `mobile_app_notification_action` with `INTERCOM_{KOM,BEL,TEKST}_{MAURICE,JUUL}`, or Android `REPLY` with an `intercom…` tag. Stores "<naam> zegt: …" in `input_text.intercom_antwoord`, wakes the tablet, shows the kids view, speaks it, logs it in the timeline, and tells the other parent who answered (same tag). |
+| `automation.intercom_antwoord_naar_de_tablet` | `mobile_app_notification_action` with `INTERCOM_{KOM,BEL,TEKST}_{MAURICE,JUUL}`, or Android `REPLY` with an `intercom…` tag. Works out who and what, then calls `script.intercom_ouder_antwoord` (same tag). |
+| dashboard `dashboard-ouders` ("Intercom ouders", view `intercom`) | Not admin-only. Last child message (`input_text.intercom_laatste_bericht_van_de_kinderen`) and last reply; four quick replies; a text field (`input_text.intercom_tekst_voor_de_kinderen`, phone keyboard dictation works) plus "Voorlezen op de tablet"; a 24 h logbook of `camera.beveiliging_laatste_foto`. |
+| `script.intercom_ouder_antwoord` | Fields `antwoord` (empty = take and clear the text field), `wie` (empty = person whose `user_id` is `context.user_id`), `tag`. Stores "<naam> zegt: …" in `input_text.intercom_antwoord`, wakes the tablet, shows the kids view, speaks it (Fenna), logs it, tells the other parent. Used by the dashboard and by the reply automation. |
+| Kids "Praat met papa en mama" button | `tap_action: assist` with pipeline "Intercom kinderen" (`01mavsk81thg60tqvqw1xmtmwr`, Cloud STT/TTS Fenna, `prefer_local_intents: false` so "doe het licht uit" is not executed locally) → agent `conversation.intercom_kinderen` (LiteLLM subentry `01MAVSJS8RR55PPYVNZAR0FBJD`, Assist API, prompt: only pass messages on, never control devices) → `script.intercom_spraakbericht` (exposed to Assist) → `script.intercom_kind_bericht` with `soort: spraak`, `bericht`. |
 | `automation.intercom_kinderscherm_als_ouders_weg_zijn` | Both persons `not_home` 5 min → kiosk default dashboard becomes `dashboard-kinderen/contact` (old value saved in `input_text.kiosk_vorig_standaarddashboard`); first one home → restore it and clear the reply. |
 
 Pitfalls:
@@ -84,7 +87,15 @@ Pitfalls:
 - The kiosk app (ESPHome-style "kiosk_satellite") has its own
   `esphome.kiosk_woonkamer_intercom_call/answer/hangup` services and
   `switch.kiosk_woonkamer_intercom_enabled`: a starting point for a real
-  voice intercom later (step 2), not used yet.
+  voice intercom later, not used yet. Step 2 was built as turn-based
+  messages with speech-to-text instead (2026-12-27).
+- The kids' agent has the Assist API, so it *could* control exposed devices;
+  only its prompt and `prefer_local_intents: false` prevent that.
+- Whether the kiosk app's WebView grants the microphone to the Assist dialog
+  was not tested yet.
+- A half-updated ha_mcp_tools component (`ImportError: async_frontend_build`
+  in the log) made every dashboard save fail with "Unknown error"; an HA
+  restart fixed it.
 - New dashboards show up in `select.kiosk_woonkamer_dashboard_view` /
   `…_default_dashboard` options right away.
 - `script.beveiliging_vastleggen` returns `{bestand, afbeelding}`; call it with
